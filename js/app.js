@@ -352,14 +352,17 @@ for (let i = 0; i < 28; i++) {
 const snowman = createSnowman();
 snowman.position.set(-0.82, 0.18, 0.48);
 snowman.rotation.y = 0.55;
+snowman.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
 turntableGroup.add(snowman);
 
 const woodenCabin = createWoodenCabin();
 woodenCabin.position.set(0.80, 0.18, 0.42);
 woodenCabin.rotation.y = -0.58;
+woodenCabin.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
 turntableGroup.add(woodenCabin);
 
 const flyingSanta = createFlyingSantaSleigh();
+flyingSanta.group.traverse((o) => { if (o.isMesh) o.castShadow = true; });
 globeRoot.add(flyingSanta.group);
 
 // ============================================================
@@ -464,6 +467,7 @@ const treeConeMesh = new THREE.Mesh(coneGeo, coneMat);
 treeConeMesh.rotation.y = -Math.PI;
 treeConeMesh.position.y = 0.18 + coneHeight * 0.5;
 treeConeMesh.castShadow = true;
+treeConeMesh.receiveShadow = true;
 mode4Group.add(treeConeMesh);
 
 // Add 160+ lush 3D golden-pine branch tufts around the silhouette so it breaks up the smooth cone!
@@ -538,6 +542,8 @@ const starTopperGroup = new THREE.Group();
 const topStarA = create8PointStarMesh(1.05, 1.9);
 const topStarB = create8PointStarMesh(1.05, 1.9);
 topStarB.rotation.y = Math.PI / 2;
+topStarA.castShadow = true;
+topStarB.castShadow = true;
 starTopperGroup.add(topStarA, topStarB);
 starTopperGroup.position.y = 0.18 + coneHeight + 0.13;
 mode4Group.add(starTopperGroup);
@@ -675,7 +681,9 @@ const crystalGlassMat = new THREE.ShaderMaterial({
   side: THREE.FrontSide,
   uniforms: {
     uRimColor: { value: new THREE.Color(0xd8ecff) },
-    uWarmSpec: { value: new THREE.Color(0xfff2dc) }
+    uWarmSpec: { value: new THREE.Color(0xfff2dc) },
+    uSpotColor: { value: new THREE.Color(0xff6b9d) },
+    uSpotStrength: { value: 1.0 }
   },
   vertexShader: `
     varying vec3 vNormalW;
@@ -692,6 +700,8 @@ const crystalGlassMat = new THREE.ShaderMaterial({
   fragmentShader: `
     uniform vec3 uRimColor;
     uniform vec3 uWarmSpec;
+    uniform vec3 uSpotColor;
+    uniform float uSpotStrength;
     varying vec3 vNormalW;
     varying vec3 vViewW;
     varying vec3 vWorldPos;
@@ -704,46 +714,52 @@ const crystalGlassMat = new THREE.ShaderMaterial({
       // Physical Schlick Fresnel for clear glass (IOR ~ 1.52 -> F0 = 0.04)
       float fresnel = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
 
-      // Thin crisp outer glass wall thickness edge (double-wall subtle highlight)
+      // Thin crisp outer glass wall thickness edge
       float outerEdge = smoothstep(0.62, 0.96, 1.0 - ndv) * 0.42;
       float innerEdge = smoothstep(0.45, 0.72, 1.0 - ndv) * (1.0 - smoothstep(0.72, 0.88, 1.0 - ndv)) * 0.14;
 
-      // Reflected world ray for realistic elongated vertical window / softbox strips
-      vec3 R = reflect(-V, N);
-      float az = atan(R.x, R.z); // [-pi, pi]
-      float el = R.y;            // [-1, 1]
+      // Live ROG SpotLight specular reflection & colored rim wash hitting the left-upper glass curve!
+      vec3 Lspot = normalize(vec3(-5.0, 4.75, 2.15) - vWorldPos);
+      vec3 Hspot = normalize(Lspot + V);
+      float spotFacing = clamp(dot(N, Lspot), 0.0, 1.0);
+      // Elongated curved specular highlight along the left shoulder of the bell jar
+      float spotGlint = pow(max(dot(N, Hspot), 0.0), 42.0) * 0.68 * uSpotStrength;
+      // Rich colored Fresnel edge where the upper-left spotlight grazes the glass wall
+      float spotRim = pow(1.0 - ndv, 2.8) * pow(spotFacing, 0.85) * 0.72 * uSpotStrength;
 
-      // Primary curved vertical window reflection strip on the left side of the dome
+      // Reflected world ray for curved window strips
+      vec3 R = reflect(-V, N);
+      float az = atan(R.x, R.z);
+      float el = R.y;
+
       float strip1Az = smoothstep(0.28, 0.04, abs(az + 0.85));
       float strip1El = smoothstep(-0.35, 0.05, el) * (1.0 - smoothstep(0.55, 0.88, el));
-      // Subtle horizontal window-mullion gap inside the reflection for ultra realism!
       float mullionGap = 1.0 - 0.55 * smoothstep(0.06, 0.015, abs(el - 0.24));
-      float winReflect1 = strip1Az * strip1El * mullionGap * 0.34;
+      float winReflect1 = strip1Az * strip1El * mullionGap * 0.36;
 
-      // Secondary softer warm fill strip on the opposite right edge
       float strip2Az = smoothstep(0.34, 0.06, abs(az - 1.15));
       float strip2El = smoothstep(-0.25, 0.1, el) * (1.0 - smoothstep(0.48, 0.82, el));
       float winReflect2 = strip2Az * strip2El * 0.16;
 
-      // Soft overhead ceiling arc reflection near top of hemisphere
       float topArc = smoothstep(0.72, 0.94, el) * (1.0 - smoothstep(0.94, 0.995, el)) * 0.14;
-
-      // Subtle warm bounce reflection from the glowing Christmas tree near the lower rim
       float lowerBounce = smoothstep(0.75, 0.08, vWorldPos.y) * (1.0 - ndv) * 0.12;
 
       vec3 reflColor =
-        uRimColor * (outerEdge + innerEdge + winReflect1 + topArc) +
+        uRimColor * (outerEdge + innerEdge + topArc) +
+        mix(uRimColor, uSpotColor, 0.72 * uSpotStrength) * winReflect1 +
+        uSpotColor * (spotGlint + spotRim) +
         uWarmSpec * (winReflect2 + lowerBounce);
 
-      // Physical glass alpha: almost invisible in center, crisp reflections on curved highlights & rim
       float alpha = clamp(
-        fresnel * 0.58 +
-        outerEdge * 0.45 +
+        fresnel * 0.55 +
+        outerEdge * 0.42 +
+        spotGlint * 0.75 +
+        spotRim * 0.78 +
         winReflect1 * (0.45 + 0.55 * fresnel) +
         winReflect2 * (0.35 + 0.65 * fresnel) +
-        topArc * 0.5,
+        topArc * 0.48,
         0.0,
-        0.72
+        0.82
       );
 
       gl_FragColor = vec4(reflColor, alpha);
@@ -852,8 +868,8 @@ const btnOpenCard = document.getElementById("btn-open-card");
 const btnReplayCard = document.getElementById("btn-replay-card");
 const tensionFill = document.getElementById("tension-fill");
 const tensionPct = document.getElementById("tension-pct");
-const songSelect = document.getElementById("song-select");
 const btnMute = document.getElementById("btn-mute");
+const btnRgb = document.getElementById("btn-rgb");
 
 function openGreetingCard() {
   if (!cardIntro || cardIntro.classList.contains("is-open")) return;
@@ -890,10 +906,21 @@ if (btnReplayCard) btnReplayCard.addEventListener("click", replayGreetingCard);
 
 document.getElementById("btn-shake").addEventListener("click", () => triggerShake(1.0));
 document.getElementById("btn-wind").addEventListener("click", () => triggerWindUp());
-songSelect.addEventListener("change", () => musicBox.setSong(parseInt(songSelect.value, 10)));
+document.querySelectorAll('input[name="melody"]').forEach((radio) => {
+  radio.addEventListener("change", () => {
+    musicBox.setSong(parseInt(radio.value, 10));
+    if (springTension < 0.2) triggerWindUp();
+  });
+});
+if (btnRgb) {
+  btnRgb.addEventListener("click", () => {
+    const isRgb = studyDesk.toggleRgbLight();
+    btnRgb.textContent = isRgb ? "燈光：RGB 流光" : "燈光：暖金聚光";
+  });
+}
 btnMute.addEventListener("click", () => {
   musicBox.setMuted(!musicBox.muted);
-  btnMute.textContent = musicBox.muted ? "🔇" : "🔊";
+  btnMute.textContent = musicBox.muted ? "開啟聲音" : "關閉聲音";
 });
 
 // ============================================================

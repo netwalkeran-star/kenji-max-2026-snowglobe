@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>聖誕樹下雪音樂玻璃鐘罩</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Luxury 2026 Christmas Greeting Card Gatefold Intro -->
+  <div id="card-intro" class="card-intro" aria-label="2026 聖誕賀卡片頭">
+    <div class="card-stage">
+      <!-- Shared Gold-Foil SVG Gradients & Reusable Filigree Symbols -->
+      <svg class="svg-defs" width="0" height="0" aria-hidden="true">
+        <defs>
+          <linearGradient id="goldFoil" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fff4cf" />
+            <stop offset="28%" stop-color="#e8bd68" />
+            <stop offset="55%" stop-color="#fbe19c" />
+            <stop offset="82%" stop-color="#b98331" />
+            <stop offset="100%" stop-color="#f2cd7c" />
+          </linearGradient>
+          <linearGradient id="goldFoilSoft" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fae09e" stop-opacity="0.92" />
+            <stop offset="100%" stop-color="#a87324" stop-opacity="0.55" />
+          </linearGradient>
+
+          <!-- Intricate 6-Branch Crystalline Snowflake -->
+          <g id="sym-snowflake" stroke="url(#goldFoil)" fill="none" stroke-linecap="round">
+            <g stroke-width="1.5">
+              <line x1="0" y1="-34" x2="0" y2="34" />
+              <line x1="-29.4" y1="-17" x2="29.4" y2="17" />
+              <line x1="-29.4" y1="17" x2="29.4" y2="-17" />
+            </g>
+            <g stroke-width="1.2">
+              <path d="M-7,-24 L0,-17 L7,-24 M-5,-14 L0,-9 L5,-14" />
+              <path d="M-7,24 L0,17 L7,24 M-5,14 L0,9 L5,14" />
+              <g transform="rotate(60)">
+                <path d="M-7,-24 L0,-17 L7,-24 M-5,-14 L0,-9 L5,-14" />
+                <path d="M-7,24 L0,17 L7,24 M-5,14 L0,9 L5,14" />
+              </g>
+              <g transform="rotate(120)">
+                <path d="M-7,-24 L0,-17 L7,-24 M-5,-14 L0,-9 L5,-14" />
+                <path d="M-7,24 L0,17 L7,24 M-5,14 L0,9 L5,14" />
+              </g>
+            </g>
+            <polygon points="0,-7 6,-3.5 6,3.5 0,7 -6,3.5 -6,-3.5" stroke-width="1.1" fill="rgba(246,211,139,0.14)" />
+            <circle cx="0" cy="0" r="2.2" fill="url(#goldFoil)" stroke="none" />
+          </g>
+
+          <!-- 8-Point Bethlehem Star Filigree -->
+          <g id="sym-star8">
+            <path d="M0,-28 L4,-6 L26,0 L4,6 L0,28 L-4,6 L-26,0 L-4,-6 Z" fill="url(#goldFoil)" />
+            <path d="M-14,-14 L-2,-3 L0,0 L-3,-2 Z M14,-14 L3,-2 L0,0 L2,-3 Z M14,14 L2,3 L0,0 L3,2 Z M-14,14 L-3,2 L0,0 L-2,3 Z" fill="url(#goldFoil)" opacity="0.85" />
+            <circle cx="0" cy="0" r="3" fill="#fff9e6" />
+          </g>
+
+          <!-- Ornate Corner Botanical Filigree Scroll (Top-Left orientation) -->
+          <g id="sym-corner" fill="none" stroke="url(#goldFoil)" stroke-linecap="round">
+            <path d="M6,118 L6,6 L118,6" stroke-width="1.8" />
+            <path d="M14,96 L14,14 L96,14" stroke-width="0.9" opacity="0.65" />
+            <!-- Baroque scroll curls -->
+            <path d="M14,68 C14,40 32,26 52,26 C64,26 70,35 64,44 C59,51 48,49 48,40 C48,34 54,32 58,36" stroke-width="1.4" />
+            <path d="M68,14 C40,14 26,32 26,52 C26,64 35,70 44,64 C51,59 49,48 40,48 C34,48 32,54 36,58" stroke-width="1.4" />
+            <!-- Holly leaves & golden berries -->
+            <path d="M16,16 C28,12 38,18 42,26 C30,28 22,26 16,16 Z" fill="url(#goldFoil)" opacity="0.35" stroke-width="1" />
+            <path d="M16,16 C12,28 18,38 26,42 C28,30 26,22 16,16 Z" fill="url(#goldFoil)" opacity="0.35" stroke-width="1" />
+            <circle cx="24" cy="24" r="3" fill="url(#goldFoil)" stroke="none" />
+            <circle cx="31" cy="20" r="2.2" fill="url(#goldFoil)" stroke="none" />
+            <circle cx="20" cy="31" r="2.2" fill="url(#goldFoil)" stroke="none" />
+            <!-- Accent diamond tips -->
+            <polygon points="118,6 124,6 121,3 121,9" fill="url(#goldFoil)" stroke="none" />
+            <polygon points="6,118 6,124 3,121 9,121" fill="url(#goldFoil)" stroke="none" />
+          </g>
+
+          <!-- Hanging Filigree Bauble Ornament -->
+          <g id="sym-bauble" fill="none" stroke="url(#goldFoil)">
+            <rect x="-5" y="-26" width="10" height="7" rx="1.5" fill="url(#goldFoil)" stroke="none" />
+            <circle cx="0" cy="-29" r="3" stroke-width="1.4" />
+            <circle cx="0" cy="0" r="21" stroke-width="1.6" fill="rgba(232,189,104,0.08)" />
+            <ellipse cx="0" cy="0" rx="11" ry="21" stroke-width="1" opacity="0.7" />
+            <path d="M-20,-6 Q0,4 20,-6 M-20,6 Q0,16 20,6" stroke-width="1.1" opacity="0.8" />
+            <circle cx="0" cy="0" r="3.2" fill="url(#goldFoil)" stroke="none" />
+            <circle cx="-11" cy="1" r="1.8" fill="url(#goldFoil)" stroke="none" />
+            <circle cx="11" cy="1" r="1.8" fill="url(#goldFoil)" stroke="none" />
+          </g>
+        </defs>
+      </svg>
+
+      <!-- LEFT VELVET GATEFOLD DOOR -->
+      <div class="card-panel card-left">
+        <div class="card-foil-border"></div>
+        <svg class="door-art" viewBox="0 0 500 800" preserveAspectRatio="none" aria-hidden="true">
+          <!-- Ornate Corner Filigree (Top-Left & Bottom-Left) -->
+          <use href="#sym-corner" x="24" y="24" />
+          <g transform="translate(24, 776) scale(1, -1)">
+            <use href="#sym-corner" x="0" y="0" />
+          </g>
+
+          <!-- Hanging Gold-Foil Ornaments & Stars from Top Frame -->
+          <g stroke="url(#goldFoil)" stroke-width="1.1" opacity="0.88">
+            <line x1="115" y1="24" x2="115" y2="148" />
+            <use href="#sym-bauble" transform="translate(115, 178) scale(0.95)" />
+
+            <line x1="205" y1="24" x2="205" y2="96" />
+            <use href="#sym-star8" transform="translate(205, 118) scale(0.85)" />
+
+            <line x1="305" y1="24" x2="305" y2="128" />
+            <use href="#sym-bauble" transform="translate(305, 152) scale(0.72)" />
+
+            <line x1="418" y1="24" x2="418" y2="82" />
+            <use href="#sym-star8" transform="translate(418, 98) scale(0.6)" />
+          </g>
+
+          <!-- Left Half of Central Gilded Laurel Wreath Arch -->
+          <g fill="none" stroke="url(#goldFoil)" opacity="0.52">
+            <path d="M500,152 C340,152 248,255 248,400 C248,545 340,648 500,648" stroke-width="1.5" />
+            <path d="M500,166 C352,166 264,264 264,400 C264,536 352,634 500,634" stroke-width="0.9" stroke-dasharray="4 6" />
+            <!-- Decorative botanical sprigs along left arch -->
+            <path d="M254,340 C235,326 228,312 242,302 C252,312 256,326 254,340 Z" fill="url(#goldFoil)" opacity="0.45" />
+            <path d="M248,400 C226,392 222,376 238,370 C248,378 250,390 248,400 Z" fill="url(#goldFoil)" opacity="0.45" />
+            <path d="M258,462 C238,468 232,482 246,492 C256,482 258,472 258,462 Z" fill="url(#goldFoil)" opacity="0.45" />
+          </g>
+
+          <!-- Intricate Gold-Foil Snowflakes -->
+          <use href="#sym-snowflake" transform="translate(96, 330) scale(1.25)" opacity="0.62" />
+          <use href="#sym-snowflake" transform="translate(178, 468) scale(0.82)" opacity="0.52" />
+          <use href="#sym-snowflake" transform="translate(76, 560) scale(0.68)" opacity="0.45" />
+          <use href="#sym-snowflake" transform="translate(362, 232) scale(0.55)" opacity="0.48" />
+          <use href="#sym-star8" transform="translate(135, 255) scale(0.38)" opacity="0.65" />
+          <use href="#sym-star8" transform="translate(215, 575) scale(0.42)" opacity="0.58" />
+
+          <!-- Golden Stardust Curve & Winter Pine Forest + Reindeer Silhouette at Bottom -->
+          <path d="M26,650 Q160,590 310,635 T500,610" fill="none" stroke="url(#goldFoil)" stroke-width="1" stroke-dasharray="2 7" opacity="0.55" />
+          <g fill="url(#goldFoilSoft)" opacity="0.42">
+            <!-- Rolling snowy hill -->
+            <path d="M24,776 L24,724 Q145,686 285,716 T500,702 L500,776 Z" opacity="0.32" />
+            <!-- Layered Christmas pine tree silhouettes -->
+            <polygon points="78,618 46,684 62,684 38,732 118,732 94,684 110,684" />
+            <polygon points="154,642 128,695 142,695 122,734 186,734 166,695 180,695" opacity="0.85" />
+            <polygon points="222,664 202,704 212,704 196,736 248,736 232,704 242,704" opacity="0.7" />
+            <!-- Prancing Reindeer Silhouette -->
+            <path d="M312,718 L316,698 L305,692 L298,698 L296,718 L290,718 L292,695 L286,685 L292,676 L316,676 L326,660 L336,658 L334,665 L329,666 L326,682 L332,696 L338,718 L332,718 L325,698 L319,698 L318,718 Z" />
+            <!-- Reindeer Antlers -->
+            <path d="M329,658 L325,646 M327,652 L321,650 M333,658 L339,647 M336,653 L342,652" stroke="url(#goldFoil)" stroke-width="1.6" fill="none" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- RIGHT VELVET GATEFOLD DOOR (Symmetrical Luxury Mirror!) -->
+      <div class="card-panel card-right">
+        <div class="card-foil-border"></div>
+        <svg class="door-art" viewBox="0 0 500 800" preserveAspectRatio="none" aria-hidden="true">
+          <g transform="translate(500, 0) scale(-1, 1)">
+            <!-- Ornate Corner Filigree (Top-Right & Bottom-Right) -->
+            <use href="#sym-corner" x="24" y="24" />
+            <g transform="translate(24, 776) scale(1, -1)">
+              <use href="#sym-corner" x="0" y="0" />
+            </g>
+
+            <!-- Hanging Gold-Foil Ornaments & Stars from Top Frame -->
+            <g stroke="url(#goldFoil)" stroke-width="1.1" opacity="0.88">
+              <line x1="115" y1="24" x2="115" y2="148" />
+              <use href="#sym-bauble" transform="translate(115, 178) scale(0.95)" />
+
+              <line x1="205" y1="24" x2="205" y2="96" />
+              <use href="#sym-star8" transform="translate(205, 118) scale(0.85)" />
+
+              <line x1="305" y1="24" x2="305" y2="128" />
+              <use href="#sym-bauble" transform="translate(305, 152) scale(0.72)" />
+
+              <line x1="418" y1="24" x2="418" y2="82" />
+              <use href="#sym-star8" transform="translate(418, 98) scale(0.6)" />
+            </g>
+
+            <!-- Right Half of Central Gilded Laurel Wreath Arch -->
+            <g fill="none" stroke="url(#goldFoil)" opacity="0.52">
+              <path d="M500,152 C340,152 248,255 248,400 C248,545 340,648 500,648" stroke-width="1.5" />
+              <path d="M500,166 C352,166 264,264 264,400 C264,536 352,634 500,634" stroke-width="0.9" stroke-dasharray="4 6" />
+              <path d="M254,340 C235,326 228,312 242,302 C252,312 256,326 254,340 Z" fill="url(#goldFoil)" opacity="0.45" />
+              <path d="M248,400 C226,392 222,376 238,370 C248,378 250,390 248,400 Z" fill="url(#goldFoil)" opacity="0.45" />
+              <path d="M258,462 C238,468 232,482 246,492 C256,482 258,472 258,462 Z" fill="url(#goldFoil)" opacity="0.45" />
+            </g>
+
+            <!-- Intricate Gold-Foil Snowflakes -->
+            <use href="#sym-snowflake" transform="translate(96, 330) scale(1.25)" opacity="0.62" />
+            <use href="#sym-snowflake" transform="translate(178, 468) scale(0.82)" opacity="0.52" />
+            <use href="#sym-snowflake" transform="translate(76, 560) scale(0.68)" opacity="0.45" />
+            <use href="#sym-snowflake" transform="translate(362, 232) scale(0.55)" opacity="0.48" />
+            <use href="#sym-star8" transform="translate(135, 255) scale(0.38)" opacity="0.65" />
+            <use href="#sym-star8" transform="translate(215, 575) scale(0.42)" opacity="0.58" />
+
+            <!-- Golden Stardust Curve & Cozy Village + Pine Silhouette at Bottom -->
+            <path d="M26,650 Q160,590 310,635 T500,610" fill="none" stroke="url(#goldFoil)" stroke-width="1" stroke-dasharray="2 7" opacity="0.55" />
+            <g fill="url(#goldFoilSoft)" opacity="0.42">
+              <path d="M24,776 L24,724 Q145,686 285,716 T500,702 L500,776 Z" opacity="0.32" />
+              <polygon points="78,618 46,684 62,684 38,732 118,732 94,684 110,684" />
+              <polygon points="154,642 128,695 142,695 122,734 186,734 166,695 180,695" opacity="0.85" />
+              <!-- Cozy Snow Village Cottage Silhouette -->
+              <path d="M235,734 L235,692 L272,664 L309,692 L309,734 Z" />
+              <rect x="290" y="666" width="10" height="20" />
+              <rect x="255" y="704" width="11" height="12" fill="#091612" />
+              <rect x="278" y="704" width="11" height="12" fill="#091612" />
+              <polygon points="354,658 332,700 342,700 326,734 382,734 366,700 376,700" opacity="0.78" />
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Subtle Sweeping Metallic Gold-Foil Light Sheen -->
+      <div class="card-foil-sheen" aria-hidden="true"></div>
+
+      <div class="card-cover-content">
+        <div class="card-crown">✦ ✧ ✦</div>
+        <div class="card-eyebrow">SEASON'S GREETINGS</div>
+        <div class="card-year">2026</div>
+        <div class="card-subtitle">Merry Christmas &amp; Happy New Year</div>
+        <div class="card-divider"><span>❄</span></div>
+        <p class="card-note">點開火漆封蠟，開啟你的專屬下雪音樂盒</p>
+
+        <button id="btn-open-card" class="wax-seal-btn" type="button">
+          <span class="wax-seal-inner">
+            <span class="wax-icon">❄</span>
+            <span class="wax-text">開啟賀卡</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="top-bar">
+    <div class="title-badge">✨ 聖誕樹音樂下雪玻璃鐘罩</div>
+    <button id="btn-replay-card" class="replay-btn" type="button" title="重播 2026 聖誕賀卡片頭">
+      💌 重播賀卡
+    </button>
+  </div>
+
+  <div class="control-dock">
+    <button id="btn-shake" class="action-btn">❄️ 晃動下雪</button>
+    <button id="btn-wind" class="action-btn primary">🔑 轉發條</button>
+
+    <div class="tension-wrap">
+      <div class="tension-bar">
+        <div id="tension-fill" class="tension-fill"></div>
+      </div>
+      <span id="tension-pct">0%</span>
+    </div>
+
+    <select id="song-select" class="song-select" title="音樂盒旋律">
+      <option value="0">🎵 Merry Christmas</option>
+      <option value="1">🎵 Jingle Bells</option>
+      <option value="2">🎵 Silent Night</option>
+    </select>
+
+    <button id="btn-mute" class="action-btn" title="靜音">🔊</button>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

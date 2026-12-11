@@ -1,0 +1,495 @@
+:root {
+  --glass-bg: rgba(12, 15, 24, 0.68);
+  --glass-border: rgba(255, 224, 166, 0.2);
+  --gold: #f6d38b;
+  --gold-strong: #ffe3a3;
+  --text: #f7f3eb;
+  --muted: rgba(247, 243, 235, 0.7);
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background: radial-gradient(ellipse at 50% 44%, #171b2d 0%, #090c14 58%, #040509 100%);
+}
+
+#canvas-container {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Subtle cinematic film vignette for luxury depth */
+#canvas-container::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 48%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.48) 100%);
+  z-index: 2;
+}
+
+/* Compact top bar */
+.top-bar {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  z-index: 10;
+  gap: 8px;
+}
+
+.title-badge {
+  pointer-events: auto;
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--gold-strong);
+  white-space: nowrap;
+}
+
+.replay-btn {
+  pointer-events: auto;
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gold);
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: inherit;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.replay-btn:hover {
+  background: rgba(246, 211, 139, 0.18);
+  border-color: rgba(246, 211, 139, 0.55);
+}
+
+/* ============================================================
+   Luxury 2026 Christmas Greeting Card Gatefold Intro
+   ============================================================ */
+.card-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  perspective: 1800px;
+  overflow: hidden;
+  transition: opacity 0.85s ease 0.75s, visibility 0.85s ease 0.75s;
+}
+
+.card-intro.is-open {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.card-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+
+.card-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 214, 138, 0.08), transparent 62%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.014) 0px,
+      rgba(255, 255, 255, 0.014) 2px,
+      transparent 2px,
+      transparent 28px
+    ),
+    linear-gradient(160deg, #10241d 0%, #091612 58%, #060e0b 100%);
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.65);
+  transition: transform 1.25s cubic-bezier(0.65, 0, 0.22, 1);
+  backface-visibility: hidden;
+}
+
+.card-left {
+  left: 0;
+  transform-origin: left center;
+  border-right: 1px solid rgba(240, 200, 120, 0.32);
+}
+
+.card-right {
+  right: 0;
+  transform-origin: right center;
+  border-left: 1px solid rgba(240, 200, 120, 0.32);
+}
+
+.card-intro.is-open .card-left {
+  transform: rotateY(-104deg);
+}
+
+.card-intro.is-open .card-right {
+  transform: rotateY(104deg);
+}
+
+.card-foil-border {
+  position: absolute;
+  inset: 22px;
+  border: 1px solid rgba(242, 204, 128, 0.34);
+  pointer-events: none;
+}
+
+.card-left .card-foil-border {
+  border-right: none;
+}
+
+.card-right .card-foil-border {
+  border-left: none;
+}
+
+.svg-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.door-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55));
+}
+
+.card-foil-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(
+    115deg,
+    transparent 36%,
+    rgba(255, 236, 179, 0.09) 48%,
+    rgba(255, 248, 224, 0.16) 50%,
+    rgba(255, 236, 179, 0.08) 52%,
+    transparent 64%
+  );
+  background-size: 240% 240%;
+  animation: foilSheen 7s ease-in-out infinite;
+  transition: opacity 0.4s ease;
+}
+
+.card-intro.is-open .card-foil-sheen {
+  opacity: 0;
+}
+
+@keyframes foilSheen {
+  0% {
+    background-position: 120% 0%;
+  }
+  50% {
+    background-position: -20% 100%;
+  }
+  100% {
+    background-position: 120% 0%;
+  }
+}
+
+.card-crown {
+  font-size: 15px;
+  letter-spacing: 0.6em;
+  padding-left: 0.6em;
+  color: #f0c975;
+  margin-bottom: 10px;
+  text-shadow: 0 0 14px rgba(240, 201, 117, 0.5);
+}
+
+.card-cover-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  z-index: 3;
+  transition: opacity 0.45s ease, transform 0.55s ease;
+}
+
+.card-intro.is-open .card-cover-content {
+  opacity: 0;
+  transform: scale(1.06);
+}
+
+.card-eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.42em;
+  color: rgba(246, 211, 139, 0.78);
+  margin-bottom: 10px;
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.card-year {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(64px, 11vw, 112px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  padding-left: 0.14em;
+  background: linear-gradient(180deg, #fff6de 0%, #f3cc7a 48%, #b98230 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 26px rgba(243, 204, 122, 0.32));
+}
+
+.card-subtitle {
+  margin-top: 12px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-size: clamp(16px, 2.4vw, 23px);
+  letter-spacing: 0.08em;
+  color: #f6e7c8;
+}
+
+.card-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(280px, 68vw);
+  margin: 18px 0 14px;
+  color: #e8be6c;
+  font-size: 13px;
+}
+
+.card-divider::before,
+.card-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(232, 190, 108, 0.6), transparent);
+}
+
+.card-note {
+  margin: 0 0 28px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: rgba(247, 243, 235, 0.72);
+}
+
+/* Crimson Wax Seal Open Button */
+.wax-seal-btn {
+  position: relative;
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 214, 148, 0.45);
+  background: radial-gradient(circle at 35% 30%, #b82934 0%, #7d141c 62%, #4c090e 100%);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.6),
+    inset 0 3px 8px rgba(255, 190, 190, 0.32),
+    inset 0 -6px 14px rgba(35, 0, 4, 0.7),
+    0 0 28px rgba(243, 198, 105, 0.25);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  animation: sealPulse 2.8s ease-in-out infinite;
+}
+
+.wax-seal-btn:hover {
+  transform: scale(1.07);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.65),
+    inset 0 3px 10px rgba(255, 210, 210, 0.4),
+    0 0 40px rgba(246, 211, 139, 0.48);
+}
+
+.wax-seal-btn:active {
+  transform: scale(0.96);
+}
+
+.wax-seal-inner {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(248, 216, 152, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  color: #fce4b4;
+}
+
+.wax-icon {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.wax-text {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  padding-left: 0.14em;
+}
+
+@keyframes sealPulse {
+  0%, 100% {
+    box-shadow:
+      0 12px 30px rgba(0, 0, 0, 0.6),
+      inset 0 3px 8px rgba(255, 190, 190, 0.32),
+      0 0 24px rgba(243, 198, 105, 0.22);
+  }
+  50% {
+    box-shadow:
+      0 12px 32px rgba(0, 0, 0, 0.6),
+      inset 0 3px 10px rgba(255, 210, 210, 0.4),
+      0 0 42px rgba(246, 211, 139, 0.48);
+  }
+}
+
+/* Slim bottom dock that never covers the globe */
+.control-dock {
+  position: fixed;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  padding: 6px 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  z-index: 10;
+  max-width: calc(100vw - 16px);
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid rgba(255, 224, 166, 0.24);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s ease, background 0.18s ease;
+  font-family: inherit;
+}
+
+.action-btn:hover {
+  background: rgba(255, 224, 166, 0.18);
+}
+
+.action-btn:active {
+  transform: scale(0.95);
+}
+
+.action-btn.primary {
+  background: linear-gradient(135deg, rgba(246, 211, 139, 0.24), rgba(213, 155, 58, 0.3));
+  border-color: rgba(246, 211, 139, 0.55);
+  color: var(--gold-strong);
+}
+
+.tension-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+}
+
+.tension-bar {
+  width: 56px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.tension-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #e5a943, #fff0c2);
+  border-radius: 999px;
+  transition: width 0.12s linear;
+}
+
+#tension-pct {
+  font-size: 11px;
+  color: var(--gold);
+  min-width: 28px;
+  text-align: right;
+}
+
+.song-select {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 224, 166, 0.2);
+  color: var(--text);
+  font-size: 11.5px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  font-family: inherit;
+  cursor: pointer;
+  outline: none;
+  max-width: 148px;
+}
+
+.song-select option {
+  background: #141928;
+  color: #f7f3eb;
+}
+
+@media (max-width: 640px) {
+  .title-badge {
+    display: none;
+  }
+  .top-bar {
+    justify-content: center;
+  }
+  .tension-wrap {
+    display: none;
+  }
+  .song-select {
+    max-width: 110px;
+  }
+}

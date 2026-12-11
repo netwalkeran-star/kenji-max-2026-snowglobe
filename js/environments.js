@@ -84,6 +84,38 @@ function createLeatherTexture(baseHex, grainHex) {
   return tex;
 }
 
+function createStudyWallTexture() {
+  const w = 1024, h = 512;
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const ctx = c.getContext("2d");
+
+  ctx.fillStyle = "#3c3b2e";
+  ctx.fillRect(0, 0, w, h);
+
+  const stripeW = 34;
+  for (let x = 0; x < w; x += stripeW) {
+    const grad = ctx.createLinearGradient(x, 0, x + stripeW, 0);
+    grad.addColorStop(0, "rgba(0,0,0,0.28)");
+    grad.addColorStop(0.15, "rgba(255,255,255,0.03)");
+    grad.addColorStop(0.85, "rgba(0,0,0,0.02)");
+    grad.addColorStop(1, "rgba(0,0,0,0.22)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, 0, stripeW, h);
+  }
+
+  const vig = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.12, w * 0.5, h * 0.5, w * 0.62);
+  vig.addColorStop(0, "rgba(0,0,0,0)");
+  vig.addColorStop(1, "rgba(0,0,0,0.68)");
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, w, h);
+
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function createClockFaceTexture() {
   const size = 512;
   const c = document.createElement("canvas");
@@ -320,36 +352,15 @@ export function createStudyDeskEnvironment(scene, refs) {
   deskSurface.receiveShadow = true;
   deskGroup.add(deskSurface);
 
-  // Midnight-emerald wainscoting study wall with dramatic warm spotlight falloff
-  const studyWallMat = new THREE.ShaderMaterial({
-    depthWrite: false,
-    uniforms: {},
-    vertexShader: `
-      varying vec2 vUv;
-      void main() {
-        vUv = uv;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: `
-      varying vec2 vUv;
-      void main() {
-        vec3 base = vec3(0.018, 0.026, 0.030);
-        float panel = smoothstep(0.92, 1.0, abs(sin(vUv.x * 38.0))) * 0.012;
-        base -= vec3(panel);
-
-        float spotCenter = exp(-length((vUv - vec2(0.46, 0.44)) * vec2(1.05, 1.35)) * 2.55) * 0.24;
-        float spotClock  = exp(-length((vUv - vec2(0.74, 0.58)) * vec2(1.45, 1.45)) * 2.9) * 0.12;
-        vec3 warmPool = vec3(0.95, 0.66, 0.32) * (spotCenter + spotClock);
-
-        float vig = smoothstep(0.96, 0.28, length(vUv - 0.5));
-        vec3 col = (base + warmPool) * (0.35 + 0.65 * vig);
-        gl_FragColor = vec4(col, 1.0);
-      }
-    `
+  // Real PBR shadow-receiving study wall so the ROG SpotLight illuminates it and casts real tree shadows onto it!
+  const studyWallMat = new THREE.MeshStandardMaterial({
+    map: createStudyWallTexture(),
+    roughness: 0.86,
+    metalness: 0.04
   });
-  const studyWall = new THREE.Mesh(new THREE.PlaneGeometry(16, 10), studyWallMat);
+  const studyWall = new THREE.Mesh(new THREE.PlaneGeometry(18, 11), studyWallMat);
   studyWall.position.set(0, 2.5, -4.4);
+  studyWall.receiveShadow = true;
   deskGroup.add(studyWall);
 
   // Framed Christmas Tree Photo hanging on the Study Wall
@@ -487,6 +498,8 @@ export function createStudyDeskEnvironment(scene, refs) {
     new THREE.Vector2(0.258, 0.54)
   ];
   const mugBody = new THREE.Mesh(new THREE.LatheGeometry(mugProfile, 36), mugMat);
+  mugBody.castShadow = true;
+  mugBody.receiveShadow = true;
   const mugLip = new THREE.Mesh(new THREE.TorusGeometry(0.278, 0.012, 12, 36), mugGoldRimMat);
   mugLip.rotation.x = Math.PI / 2;
   mugLip.position.y = 0.582;
@@ -592,10 +605,112 @@ export function createStudyDeskEnvironment(scene, refs) {
     booksGroup.add(bookWrap);
   });
 
-  // Warm vintage desk lamp pool light
-  const deskLampLight = new THREE.PointLight(0xffb45c, 2.2, 11.0, 1.6);
+  // Warm vintage desk lamp pool light (subtler so ROG SpotLight & real shadows stand out dramatically!)
+  const deskLampLight = new THREE.PointLight(0xffb45c, 1.05, 11.0, 1.6);
   deskLampLight.position.set(-2.8, 2.9, -0.7);
   deskGroup.add(deskLampLight);
+
+  // Dramatic shadow-casting diagonal SpotLight shining from upper-left onto tree, desk & back wall!
+  const diagSpot = new THREE.SpotLight(0xff6b9d, 64.0, 22.0, Math.PI * 0.22, 0.46, 1.12);
+  diagSpot.position.set(-5.0, 4.75, 2.15);
+  diagSpot.target.position.set(0.4, 1.05, -1.7);
+  diagSpot.castShadow = true;
+  diagSpot.shadow.mapSize.set(2048, 2048);
+  diagSpot.shadow.camera.near = 1.5;
+  diagSpot.shadow.camera.far = 18.0;
+  diagSpot.shadow.bias = -0.0005;
+  diagSpot.shadow.radius = 4;
+  deskGroup.add(diagSpot, diagSpot.target);
+
+  // Tighter, more dramatic Volumetric Spotlight Beam Cone (true theatrical spotlight look!)
+  const beamOrigin = new THREE.Vector3(-5.0, 4.85, 1.05);
+  const beamTarget = new THREE.Vector3(0.25, 0.65, -0.85);
+  const beamVec = new THREE.Vector3().subVectors(beamTarget, beamOrigin);
+  const beamLen = beamVec.length() * 1.26;
+
+  const beamGeo = new THREE.ConeGeometry(2.25, beamLen, 48, 1, true);
+  // Shift cone so apex is at origin (0,0,0) and cone opens along -Y
+  beamGeo.translate(0, -beamLen * 0.5, 0);
+
+  const beamMat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    uniforms: {
+      uColor: { value: new THREE.Color(0xff6b9d) },
+      uTime: { value: 0 }
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      varying vec3 vNormalW;
+      varying vec3 vViewW;
+      void main() {
+        vUv = uv;
+        vec4 worldPos = modelMatrix * vec4(position, 1.0);
+        vNormalW = normalize(mat3(modelMatrix) * normal);
+        vViewW = normalize(cameraPosition - worldPos.xyz);
+        gl_Position = projectionMatrix * viewMatrix * worldPos;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform float uTime;
+      varying vec2 vUv;
+      varying vec3 vNormalW;
+      varying vec3 vViewW;
+      void main() {
+        float along = smoothstep(0.0, 0.68, vUv.y) * smoothstep(1.0, 0.9, vUv.y);
+        float ndv = abs(dot(normalize(vNormalW), normalize(vViewW)));
+        float edge = pow(ndv, 1.35);
+        float core = pow(ndv, 3.2) * 0.65;
+        float ray = 0.9 + 0.1 * sin(vUv.x * 25.13 + uTime * 0.45);
+        float alpha = along * (edge * 0.20 + core * 0.14) * ray;
+        gl_FragColor = vec4(uColor, alpha);
+      }
+    `
+  });
+
+  const beamMesh = new THREE.Mesh(beamGeo, beamMat);
+  beamMesh.position.copy(beamOrigin);
+  const downAxis = new THREE.Vector3(0, -1, 0);
+  beamMesh.quaternion.setFromUnitVectors(downAxis, beamVec.clone().normalize());
+  beamMesh.renderOrder = 6;
+  deskGroup.add(beamMesh);
+
+  // Luminous dust motes drifting inside the tighter spotlight cone (tinted by RGB/Warm beam!)
+  const dustCount = 56;
+  const dustPos = new Float32Array(dustCount * 3);
+  const dustSeed = new Float32Array(dustCount);
+  const beamDir = beamVec.clone().normalize();
+  for (let i = 0; i < dustCount; i++) {
+    const t = 0.12 + Math.random() * 0.82;
+    const spread = t * 1.45;
+    const p = beamOrigin.clone().addScaledVector(beamDir, t * beamLen * 0.78);
+    dustPos[i * 3] = p.x + (Math.random() - 0.5) * spread;
+    dustPos[i * 3 + 1] = p.y + (Math.random() - 0.5) * spread * 0.7;
+    dustPos[i * 3 + 2] = p.z + (Math.random() - 0.5) * spread * 0.6;
+    dustSeed[i] = Math.random() * Math.PI * 2;
+  }
+  const dustGeo = new THREE.BufferGeometry();
+  dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
+  const dustMat = new THREE.PointsMaterial({
+    color: 0xffffff,
+    size: 0.054,
+    map: createBokehTexture("rgba(255,255,255,0.95)", "rgba(255,255,255,0.35)"),
+    transparent: true,
+    opacity: 0.52,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const dustPoints = new THREE.Points(dustGeo, dustMat);
+  dustPoints.renderOrder = 6;
+  deskGroup.add(dustPoints);
+
+  // ROG RGB Aura smooth color-cycling mode (default: true; toggleable to classic warm spotlight)
+  let rgbMode = true;
+  const liveSpotColor = new THREE.Color(0xffd494);
+  const warmSpotColor = new THREE.Color(0xffd494);
 
   // Set warm study-desk lighting & glass reflection color temperature
   if (refs) {
@@ -622,6 +737,32 @@ export function createStudyDeskEnvironment(scene, refs) {
     neon2026.neonMat.emissiveIntensity = 3.1 * pulse;
     neon2026.neonWallLight.intensity = 0.95 * pulse;
 
+    // ROG RGB Aura smooth color-cycling spotlight vs warm spotlight
+    if (rgbMode) {
+      const hue = (elapsed * 0.085) % 1.0;
+      liveSpotColor.setHSL(hue, 0.92, 0.58);
+    } else {
+      liveSpotColor.copy(warmSpotColor);
+    }
+    diagSpot.color.copy(liveSpotColor);
+    beamMat.uniforms.uColor.value.copy(liveSpotColor);
+    dustMat.color.copy(liveSpotColor);
+    if (refs && refs.glassUniforms) {
+      // Drive strong, unmistakable live ROG RGB reflection & rim color directly onto the glass bell jar!
+      refs.glassUniforms.uSpotColor.value.copy(liveSpotColor);
+      refs.glassUniforms.uSpotStrength.value = rgbMode ? 1.0 : 0.48;
+      refs.glassUniforms.uRimColor.value.lerpColors(warmSpotColor, liveSpotColor, rgbMode ? 0.52 : 0.0);
+    }
+
+    // Volumetric light beam shimmer & gently drifting dust motes
+    beamMat.uniforms.uTime.value = elapsed;
+    const dAttr = dustGeo.attributes.position;
+    for (let i = 0; i < dustCount; i++) {
+      dustPos[i * 3] += Math.sin(elapsed * 0.45 + dustSeed[i]) * 0.018 * dt;
+      dustPos[i * 3 + 1] += Math.cos(elapsed * 0.35 + dustSeed[i]) * 0.014 * dt;
+    }
+    dAttr.needsUpdate = true;
+
     // Gentle rising steam from hot cocoa mug
     steamSprites.forEach((sp, i) => {
       const cycle = (elapsed * 0.28 + i * 0.25) % 1.0;
@@ -633,5 +774,10 @@ export function createStudyDeskEnvironment(scene, refs) {
     });
   }
 
-  return { update };
+  function toggleRgbLight() {
+    rgbMode = !rgbMode;
+    return rgbMode;
+  }
+
+  return { update, toggleRgbLight };
 }

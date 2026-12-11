@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>聖誕樹下雪音樂玻璃鐘罩</title>
+  <title>Noël 2026 聖誕樹下雪音樂玻璃鐘罩</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Sans+TC:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
   <link rel="stylesheet" href="css/style.css" />
   <script type="importmap">
     {
@@ -238,32 +244,42 @@
     </div>
   </div>
 
-  <div class="top-bar">
-    <div class="title-badge">✨ 聖誕樹音樂下雪玻璃鐘罩</div>
-    <button id="btn-replay-card" class="replay-btn" type="button" title="重播 2026 聖誕賀卡片頭">
-      💌 重播賀卡
-    </button>
-  </div>
+  <header class="top-bar">
+    <div class="brand-wordmark">Noël 2026</div>
+    <button id="btn-replay-card" class="text-action" type="button">重播賀卡</button>
+  </header>
 
-  <div class="control-dock">
-    <button id="btn-shake" class="action-btn">❄️ 晃動下雪</button>
-    <button id="btn-wind" class="action-btn primary">🔑 轉發條</button>
-
-    <div class="tension-wrap">
-      <div class="tension-bar">
-        <div id="tension-fill" class="tension-fill"></div>
-      </div>
-      <span id="tension-pct">0%</span>
+  <footer class="editorial-dock" aria-label="音樂盒控制列">
+    <div class="dock-left">
+      <button id="btn-wind" class="primary-cta" type="button">轉動發條</button>
+      <button id="btn-shake" class="text-action" type="button">晃動下雪</button>
+      <button id="btn-rgb" class="text-action" type="button">燈光：RGB 流光</button>
+      <button id="btn-mute" class="text-action" type="button">關閉聲音</button>
     </div>
 
-    <select id="song-select" class="song-select" title="音樂盒旋律">
-      <option value="0">🎵 Merry Christmas</option>
-      <option value="1">🎵 Jingle Bells</option>
-      <option value="2">🎵 Silent Night</option>
-    </select>
+    <div class="dock-right">
+      <div class="segmented-melody" role="radiogroup" aria-label="音樂盒曲目">
+        <input type="radio" name="melody" id="melody-0" value="0" checked />
+        <label for="melody-0">Merry Christmas</label>
 
-    <button id="btn-mute" class="action-btn" title="靜音">🔊</button>
-  </div>
+        <input type="radio" name="melody" id="melody-1" value="1" />
+        <label for="melody-1">Jingle Bells</label>
+
+        <input type="radio" name="melody" id="melody-2" value="2" />
+        <label for="melody-2">Silent Night</label>
+      </div>
+
+      <div class="tension-wrap">
+        <div class="tension-meta">
+          <span>發條動力</span>
+          <strong id="tension-pct">0%</strong>
+        </div>
+        <div class="tension-bar">
+          <div id="tension-fill" class="tension-fill"></div>
+        </div>
+      </div>
+    </div>
+  </footer>
 
   <script type="module" src="js/app.js"></script>
 </body>
